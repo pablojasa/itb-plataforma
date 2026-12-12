@@ -2177,7 +2177,7 @@ html.itb-launch-standalone.itb-launch-ready .pwa-launch-splash{opacity:0;visibil
         <h3>Accesos rápidos</h3>
         <p class="course-quick-intro">Elegí qué querés hacer.</p>
         <div class="quick-links course-quick-mosaic">
-<button type="button" class="course-shortcut course-shortcut-featured" onclick="openOfficialFinal()"><span class="course-shortcut-icon" aria-hidden="true">✎</span><span class="course-shortcut-copy"><strong>Examen final oficial</strong><small>70 preguntas · 45 minutos · requiere habilitación</small></span></button>
+<div id="officialFinalCourseMount"><button type="button" class="course-shortcut course-shortcut-featured" onclick="openOfficialFinal()"><span class="course-shortcut-icon" aria-hidden="true">✎</span><span class="course-shortcut-copy"><strong>Examen final oficial</strong><small>70 preguntas · 45 minutos · requiere habilitación</small></span></button></div>
           <button type="button" class="course-shortcut course-shortcut-featured" onclick="openExerciseFinal()"><span class="course-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 12l2 2 4-4"/></svg></span><span class="course-shortcut-copy"><strong>Ejercicio para Examen Final</strong><small>Entrená con las unidades habilitadas</small></span></button>
           <div class="course-shortcut-grid">
             <button type="button" class="course-shortcut" onclick="setPage('schedulePage')"><span class="course-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span><span class="course-shortcut-copy"><strong>Ver cronograma</strong><small>Clases y entrenamientos</small></span></button>
@@ -2519,7 +2519,7 @@ html.itb-launch-standalone.itb-launch-ready .pwa-launch-splash{opacity:0;visibil
     </div>
     <div id="surveyStaffParticipation" class="survey-staff-participation"></div>
     <div id="surveyManualEnable" class="survey-manual-enable admin-only">
-      <div><b>Habilitación manual</b><span>Uso transitorio mientras el examen teórico final continúe fuera de la plataforma. Cuando el examen sea interno, la encuesta se habilitará automáticamente al entregarlo.</span></div>
+      <div><b>Habilitación manual</b><span>El examen final habilita automáticamente la encuesta al aprobar. Esta opción permite habilitarla de manera excepcional para un alumno.</span></div>
       <div class="survey-manual-controls"><select id="surveyManualStudent"></select><button class="btn ghost" onclick="enableSurveyStudentManually()">Habilitar encuesta</button></div>
     </div>
     <div id="surveyStaffKpis" class="survey-kpi-grid"></div>
@@ -2695,8 +2695,8 @@ html.itb-launch-standalone.itb-launch-ready .pwa-launch-splash{opacity:0;visibil
   </div>
   <div class="admin-table-wrap">
     <table class="admin-table">
-      <thead><tr><th>Alumno</th><th>Usuario</th><th>Curso / cohorte</th><th>Email</th><th>Estado</th><th>Académico</th><th>Seguridad</th><th></th></tr></thead>
-      <tbody id="studentsAdminRows"><tr><td colspan="8" class="admin-empty">Ingresá como ADMIN para consultar los alumnos.</td></tr></tbody>
+      <thead><tr><th>Alumno</th><th>Usuario</th><th>Curso / cohorte</th><th>Email</th><th>Estado</th><th>Académico</th><th>Examen final</th><th>Seguridad</th><th></th></tr></thead>
+      <tbody id="studentsAdminRows"><tr><td colspan="9" class="admin-empty">Ingresá como ADMIN para consultar los alumnos.</td></tr></tbody>
     </table>
   </div>
 </section>
@@ -2957,7 +2957,7 @@ html.itb-launch-standalone.itb-launch-ready .pwa-launch-splash{opacity:0;visibil
   </div>
 </div>
 
-<footer>Curso de Instructores de Tiro en Armas Cortas y Largas (ITB) · Academia TED · v0.48.0 · Examen final oficial · Práctica semanal</footer>
+<footer>Curso de Instructores de Tiro en Armas Cortas y Largas (ITB) · Academia TED · v0.48.1 · Examen final oficial · Práctica semanal</footer>
 </div><script src="app-config.js"></script><script src="firebase-config.js"></script>
 <script>
 let DB = {
@@ -2992,6 +2992,7 @@ function setPage(id){
   if(id==='course' && String(ITB_USER?.rol||'').toUpperCase()==='ALUMNO'){
     Promise.resolve().then(()=>loadIntegratorMyData(false)).catch(()=>{});
     Promise.resolve().then(()=>loadSurveyMyStatus(false)).catch(()=>{});
+    if(typeof refreshOfficialFinalCard==='function')refreshOfficialFinalCard();
   }
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -3051,6 +3052,7 @@ function unitCounts(uid){
 }
 
 function renderCourseDashboard(){
+  if(typeof refreshOfficialFinalCard==='function')refreshOfficialFinalCard();
   if(!$('#course')) return;
 
   renderDashboardBadges('#courseBadgesMount');
@@ -4067,7 +4069,7 @@ async function loadAdminStudents(force=false){
   if(String(ITB_USER?.rol||'').toUpperCase()!=='ADMIN')return;
   const sess=getSession();if(!sess?.token)return;
   if(!force&&ADMIN_STUDENTS_ALL.students.length){applyStudentAdminFilters();return;}
-  const body=$('#studentsAdminRows');if(body)body.innerHTML='<tr><td colspan="8" class="admin-empty">Cargando alumnos…</td></tr>';
+  const body=$('#studentsAdminRows');if(body)body.innerHTML='<tr><td colspan="9" class="admin-empty">Cargando alumnos…</td></tr>';
   try{
     const r=await apiJsonp({action:'adminStudents',token:sess.token,curso_id:'',estado:''});
     ADMIN_STUDENTS_ALL={courses:r.courses||[],students:r.students||[]};
@@ -4077,7 +4079,7 @@ async function loadAdminStudents(force=false){
       sel.value=ADMIN_STUDENTS_ALL.courses.some(c=>String(c.curso_id)===String(current))?current:'';
     }
     applyStudentAdminFilters();
-  }catch(e){if(body)body.innerHTML=`<tr><td colspan="8" class="admin-empty">${esc(e.message||'No se pudo cargar la gestión de alumnos.')}</td></tr>`;}
+  }catch(e){if(body)body.innerHTML=`<tr><td colspan="9" class="admin-empty">${esc(e.message||'No se pudo cargar la gestión de alumnos.')}</td></tr>`;}
 }
 function applyStudentAdminFilters(){
   const course=String($('#studentsAdminCourse')?.value||'');
@@ -4169,7 +4171,7 @@ function renderStudentAdminSummary(){
 function renderStudentAdminRows(){
   const body=$('#studentsAdminRows');if(!body)return;
   const rows=ADMIN_STUDENTS_ROWS||[];
-  if(!rows.length){body.innerHTML='<tr><td colspan="8" class="admin-empty">No hay alumnos que coincidan con los filtros.</td></tr>';return;}
+  if(!rows.length){body.innerHTML='<tr><td colspan="9" class="admin-empty">No hay alumnos que coincidan con los filtros.</td></tr>';return;}
   body.innerHTML=rows.map(s=>{
     const [stateLabel,stateClass]=studentAdminStateMeta(s);
     const temp=studentAdminIsTemp(s);
@@ -4183,6 +4185,7 @@ function renderStudentAdminRows(){
       <td>${esc(s.email||'—')}</td>
       <td><span class="student-state ${stateClass}">${stateLabel}</span>${String(s.estado||'').toUpperCase()==='BAJA'?`<div class="note">${s.fecha_baja?adminFmtDate(s.fecha_baja,true)+' · ':''}${esc(s.motivo_baja||'')}</div>`:''}</td>
       <td><span class="cert-academic ${academicClass}">${esc(academic||'Sin cierre')}</span>${s.fecha_cierre_academico?`<div class="note">${adminFmtDate(s.fecha_cierre_academico,true)}</div>`:''}</td>
+      <td>${s.examen_final_porcentaje!==''&&s.examen_final_porcentaje!=null?`<b>${Number(s.examen_final_porcentaje).toLocaleString('es-AR')} %</b><div class="note">${Number(s.examen_final_correctas||0)}/70 · ${esc(ofGradeInstance(s).toLowerCase())}</div>`:'<span class="note">Sin nota</span>'}<div class="note">${esc(typeof OF_LABELS!=='undefined'?(OF_LABELS[s.examen_final_estado]||'Pendiente de habilitación'):(s.examen_final_estado||'Pendiente'))}</div></td>
       <td><span class="student-sec ${temp?'temp':'personal'}">${temp?'🔑 PIN temporal':'✓ PIN personal'}</span></td>
       <td><div class="student-actions"><button class="student-cert-btn" ${String(s.estado||'').toUpperCase()==='BAJA'?'disabled':''} onclick="openCertification('${esc(s.alumno_id)}')">Cierre / Documentos</button><button class="student-reset-btn" ${active?'':'disabled'} onclick="resetStudentAccess('${esc(s.alumno_id)}')">Restablecer PIN</button><button class="student-drop-btn" ${active?'':'disabled'} onclick="deactivateStudent('${esc(s.alumno_id)}')">Dar de baja</button></div></td>
     </tr>`;
@@ -9167,5 +9170,5 @@ function closeExerciseFinal(){document.getElementById('exerciseFinalModal').clas
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&EF_STATE)efTick();});
 
 </script>
-<script src="final-exam-v0480.js"></script>
+<script src="final-exam-v0481.js"></script>
 </body></html>
