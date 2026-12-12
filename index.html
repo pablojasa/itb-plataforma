@@ -2177,6 +2177,7 @@ html.itb-launch-standalone.itb-launch-ready .pwa-launch-splash{opacity:0;visibil
         <h3>Accesos rápidos</h3>
         <p class="course-quick-intro">Elegí qué querés hacer.</p>
         <div class="quick-links course-quick-mosaic">
+<button type="button" class="course-shortcut course-shortcut-featured" onclick="openOfficialFinal()"><span class="course-shortcut-icon" aria-hidden="true">✎</span><span class="course-shortcut-copy"><strong>Examen final oficial</strong><small>70 preguntas · 45 minutos · requiere habilitación</small></span></button>
           <button type="button" class="course-shortcut course-shortcut-featured" onclick="openExerciseFinal()"><span class="course-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 12l2 2 4-4"/></svg></span><span class="course-shortcut-copy"><strong>Ejercicio para Examen Final</strong><small>Entrená con las unidades habilitadas</small></span></button>
           <div class="course-shortcut-grid">
             <button type="button" class="course-shortcut" onclick="setPage('schedulePage')"><span class="course-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span><span class="course-shortcut-copy"><strong>Ver cronograma</strong><small>Clases y entrenamientos</small></span></button>
@@ -2956,7 +2957,7 @@ html.itb-launch-standalone.itb-launch-ready .pwa-launch-splash{opacity:0;visibil
   </div>
 </div>
 
-<footer>Curso de Instructores de Tiro en Armas Cortas y Largas (ITB) · Academia TED · v0.44.8-p5 · Ejercicio para Examen Final · Práctica semanal</footer>
+<footer>Curso de Instructores de Tiro en Armas Cortas y Largas (ITB) · Academia TED · v0.48.0 · Examen final oficial · Práctica semanal</footer>
 </div><script src="app-config.js"></script><script src="firebase-config.js"></script>
 <script>
 let DB = {
@@ -3733,6 +3734,7 @@ window.openPinReset=openPinReset;window.closePinReset=closePinReset;window.pinRe
 async function logoutStudent(){
   await disconnectSystemPush();
   efReset();
+  if(typeof officialFinalReset==='function')officialFinalReset();
   ITB_ACADEMIC_READY=false;
   resetPracticeSession();
   ITB_PRIVATE_DATA_READY=false;
@@ -4248,6 +4250,7 @@ function renderCertificationModal(){
       <div class="cert-kpi"><b class="cert-kpi-state ${docClass}">${esc(docLabel)}</b><span>Estado documental</span></div>
     </div>
     ${renderCertEligibility(e)}
+    ${typeof officialFinalAdminSection==='function'?officialFinalAdminSection(d):''}
     <div class="cert-section"><h3>1. Preparación / preimpresión</h3>
       <p class="cert-note">La fecha formal puede ser futura y será la que figure impresa en diploma y analítico. Las evaluaciones teóricas y prácticas finales no condicionan esta etapa.</p>
       <div class="cert-grid cert-grid-preprint">
@@ -9164,4 +9167,5 @@ function closeExerciseFinal(){document.getElementById('exerciseFinalModal').clas
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&EF_STATE)efTick();});
 
 </script>
+<script src="final-exam-v0480.js"></script>
 </body></html>
